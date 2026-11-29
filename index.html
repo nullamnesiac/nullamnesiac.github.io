@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta name="google-site-verification" content="zIci5n_iHQkUhBE4jKC-gDgXTuxGYnqHSCnJe1YfzZ8" />
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sameh Siddique | Computing Student</title>
@@ -210,8 +211,11 @@
     .now.is-playing .dot { background: var(--live); }
     .now-body { display: flex; align-items: center; gap: 0.9rem; }
     .now-art { display: none; width: 64px; height: 64px; flex: none; border-radius: 2px; background: var(--rule); }
+    .now-body > div { min-width: 0; }
     .now-title { margin: 0; font-weight: 600; line-height: 1.35; }
     .now-title a { color: inherit; text-decoration: none; }
+    /* the small E that marks an explicit track, like on Spotify */
+    .explicit { display: inline-block; box-sizing: border-box; min-width: 1.15rem; height: 1.15rem; margin-left: 0.5rem; padding: 0 0.28rem; border-radius: 2px; background: rgba(255, 255, 255, 0.6); color: #000; font: 700 0.64rem/1.15rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-align: center; vertical-align: 0.1em; user-select: none; }
     .now-title a[href]::after { content: ""; position: absolute; inset: 0; }
     .prog { display: none; align-items: center; gap: 0.6rem; margin-top: 0.8rem; font: 0.72rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted); font-variant-numeric: tabular-nums; }
     .now.is-playing .prog.on { display: flex; }
@@ -227,6 +231,27 @@
     .now-tabs button:hover { color: var(--text); }
     .now-tabs button[aria-pressed="true"] { color: #fff; border-bottom-color: #fff; }
     .now-pane[hidden] { display: none; }
+    /* 30 second preview button (square, like the link tiles) and its notice */
+    .pv { position: relative; z-index: 2; flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 4px; background: rgba(255, 255, 255, 0.05); color: var(--text); cursor: pointer; transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease; }
+    .pv[hidden] { display: none; }
+    .pv:hover, .pv:focus-visible { border-color: var(--live); color: var(--live); background: rgba(61, 220, 122, 0.1); }
+    .pv:focus-visible { outline: 2px solid var(--live); outline-offset: 2px; }
+    .pv svg { grid-area: 1 / 1; width: 12px; height: 12px; fill: currentColor; }
+    .pv .i-pause, .pv .i-spin { display: none; }
+    .pv.is-playing { border-color: var(--live); color: var(--live); }
+    .pv.is-playing .i-play, .pv.is-loading .i-play { display: none; }
+    .pv.is-playing .i-pause { display: block; }
+    .pv.is-loading .i-spin { display: block; fill: none; stroke: currentColor; stroke-width: 2; animation: pvSpin 0.8s linear infinite; }
+    @keyframes pvSpin { to { transform: rotate(360deg); } }
+    .now-body .pv { margin-left: auto; }
+    .pv-note { grid-column: 1 / -1; position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.9rem; margin: 0.7rem 0 0; padding: 0.55rem 0.75rem; border: 1px solid rgba(255, 255, 255, 0.16); border-left: 3px solid #e0a84a; border-radius: 3px; background: rgba(255, 255, 255, 0.04); font: 0.75rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text); }
+    .pv-note.plain { border-left-color: var(--muted); color: var(--muted); }
+    .pv-note .acts { display: flex; gap: 0.5rem; margin-left: auto; }
+    .pv-note button { font: inherit; color: #fff; background: transparent; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 3px; padding: 0.15rem 0.6rem; cursor: pointer; }
+    .pv-note button:hover, .pv-note button:focus-visible { border-color: var(--live); color: var(--live); }
+    .top-list .end { display: flex; align-items: center; gap: 0.65rem; }
+    .top-list .end .plays { min-width: 4.8rem; text-align: right; }   /* keeps the play buttons in one column */
+    .top-list .pv { width: 28px; height: 28px; }
     /* Last.fm top lists */
     .top-list { list-style: none; margin: 0; padding: 0; }
     .top-list li {
@@ -540,7 +565,7 @@
           return { x: E1.x + (XEND - E1.x) * e3, y: midY };
         }
 
-        var t0 = null, landed = false, fading = false, closed = false;
+        var t0 = null, landed = false, fading = false, closed = false, rippled = false, rx0 = 0;
         function frame(now) {
           if (t0 === null) t0 = now;
           var ms = now - t0;
@@ -604,6 +629,12 @@
           var rb = lerp(HEAD, BR, gather);
           var rx = rb * (1 + Math.min(0.6, sp / 40)), ry = rb * (1 - 0.12 * Math.min(1, sp / 40));
           var ssw = (sm - DUR - ENTER);                              // ms into the sweep (negative before it)
+          if (ssw > 0 && !rippled) {
+            rippled = true;   // the highlight begins: send a ripple through the plus signs from the S
+            rx0 = b.left + 6;
+            if (window.plusRipple) window.plusRipple(rx0, b.top + b.height / 2);
+          }
+          if (ssw > 0 && rippled && !closed && window.plusRipple && window.plusRipple.follow) window.plusRipple.follow(q.x - rx0);
           if (ssw > 0) {
             var f = ease(Math.min(1, ssw / 140));
             rx = lerp(rx, 3, f); ry = lerp(ry, b.height / 2, f); dir = lerp(dir, 0, f);
@@ -630,10 +661,11 @@
               sweep.style.clipPath = 'inset(0 0 0 0)';
               from.style.visibility = 'hidden';
               name.classList.add('out');                         // hold for a moment, then wipe away to leave the name in white
+              if (window.plusRipple && window.plusRipple.release) window.plusRipple.release();
             }
           }
           if (ms < T_END) { requestAnimationFrame(frame); return; }
-          if (!closed) { closed = true; sweep.style.clipPath = 'inset(0 0 0 0)'; from.style.visibility = 'hidden'; name.classList.add('out'); }
+          if (!closed) { closed = true; sweep.style.clipPath = 'inset(0 0 0 0)'; from.style.visibility = 'hidden'; name.classList.add('out'); if (window.plusRipple && window.plusRipple.release) window.plusRipple.release(); }
           if (cv.parentNode) cv.parentNode.removeChild(cv);
           release();
         }
@@ -717,6 +749,7 @@
               <p class="now-title" id="now-title">Checking Spotify...</p>
               <p class="now-artist" id="now-artist"></p>
             </div>
+            <button class="pv" id="now-pv" type="button" hidden aria-label="Play a 30 second preview" title="Play a 30 second preview"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.2v9.6L10.8 6z"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5h2.8v9H2.5zM6.7 1.5h2.8v9H6.7z"/></svg><svg class="i-spin" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5a4.5 4.5 0 1 1-4.5 4.5"/></svg></button>
           </div>
           <canvas class="wave" id="wave" aria-hidden="true"></canvas>
           <div class="prog" id="prog" role="progressbar" aria-label="Song progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="prog-pos">0:00</span><div class="bar"><i id="prog-fill"></i></div><span id="prog-dur">0:00</span></div>
@@ -832,6 +865,43 @@
       var pts = [], w = 0, h = 0, dpr = 1, raf = 0, last = 0;
       var mouse = { x: -9999, y: -9999 };
 
+      // Ripple: one ring that spreads out from a point (the splash starts it at the S of my name). The plus signs
+      // under the ring turn white, grow and spin one full turn, then settle back, the same look as the cursor effect.
+      var RIPPLE_SPEED = 820;  // pixels per second the ring spreads once the highlight is done
+      var RIPPLE_FRONT = 36;   // pixels the ring takes to rise from nothing to full brightness (small = a crisp leading edge)
+      var RIPPLE_TAIL = 330;   // pixels it takes to fade away behind that
+      var RIPPLE_ECHO = 150;   // a fainter second ring follows this many pixels behind the first
+      var RIPPLE_ECHO_AMP = 0.5;
+      var RIPPLE_SCALE = 2.9;  // size of a plus sign at the peak of the ring (the cursor effect uses MAX_SCALE)
+      var ripple = null;
+      // The splash drives the ring while the highlight crosses the name: the ring's front is held to the highlight's
+      // leading edge, so the two travel together. Once the highlight is done the ring speeds up and carries on alone.
+      window.plusRipple = function (x, y) {
+        if (reduce) return;
+        var far = Math.max(Math.hypot(x, y), Math.hypot(w - x, y), Math.hypot(x, h - y), Math.hypot(w - x, h - y));
+        ripple = { x: x, y: y, far: far, R: 0, free: false, Rend: 0, tFree: 0, V0: 0, lastF: 0, lastT: 0, v: 0 };
+      };
+      // The highlight starts fast and eases to a stop at the end of the name. The ring follows it only while it is still
+      // moving briskly, then lets go at that same speed and keeps accelerating, so the ring never slows down or stalls.
+      var RIPPLE_HANDOFF = 520;   // pixels per second: the ring lets go of the highlight when the highlight drops below this
+      function rippleDetach(v) {
+        ripple.free = true; ripple.Rend = ripple.R; ripple.tFree = performance.now() / 1000;
+        ripple.V0 = Math.max(v, RIPPLE_HANDOFF);
+      }
+      window.plusRipple.follow = function (front) {
+        if (!ripple || ripple.free) return;
+        var now = performance.now() / 1000;
+        front = Math.max(0, front);
+        if (ripple.lastT) {
+          var dtf = now - ripple.lastT;
+          if (dtf > 0) ripple.v += ((front - ripple.lastF) / dtf - ripple.v) * 0.5;   // smoothed speed of the highlight
+        }
+        ripple.lastF = front; ripple.lastT = now;
+        ripple.R = front;
+        if (ripple.v > 0 && ripple.v < RIPPLE_HANDOFF && front > 40) rippleDetach(ripple.v);
+      };
+      window.plusRipple.release = function () { if (ripple && !ripple.free) rippleDetach(ripple.v); };
+
       // Stable pseudo-random numbers, so each plus sign keeps the same small variation when the window is resized
       function hash(n) { var s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); }
 
@@ -870,6 +940,17 @@
           var q = ph < 1 ? ph : 2 - ph;
           ox = DRIFT * q * q * (3 - 2 * q);
         }
+        var R = -1, rfar = 1;
+        if (ripple) {
+          if (ripple.free) {
+            var tau = t - ripple.tFree, V0 = Math.min(ripple.V0, RIPPLE_SPEED), RAMP = 0.5;   // from the highlight's pace up to full speed
+            R = tau < RAMP
+              ? ripple.Rend + V0 * tau + (RIPPLE_SPEED - V0) / RAMP * tau * tau / 2
+              : ripple.Rend + V0 * RAMP + (RIPPLE_SPEED - V0) * RAMP / 2 + RIPPLE_SPEED * (tau - RAMP);
+          } else R = ripple.R;
+          rfar = ripple.far;
+          if (R > rfar + RIPPLE_FRONT + RIPPLE_TAIL + RIPPLE_ECHO) ripple = null;
+        }
         for (var i = 0; i < pts.length; i++) {
           var p = pts[i];
           var x = p.x + ox, y = p.y + ox;
@@ -881,6 +962,28 @@
           var arm = ARM * (reduce ? 1 : 1 + (MAX_SCALE - 1) * Math.max(e, scaleE));
           ctx.strokeStyle = 'rgba(255,255,255,' + (BASE_ALPHA + (MAX_ALPHA - BASE_ALPHA) * e).toFixed(3) + ')';
           var ang = reduce ? 0 : (p.k * p.k * 6.283 + Math.sin(p.k * Math.PI * 2) * 0.3) * p.turn;
+          if (ripple) {
+            // How strongly the ring is lighting this plus sign, and how far through its spin it is. The ring is a sharp
+            // leading edge with a long soft tail, followed by a fainter echo ring, so the wave reads as two pulses.
+            var dist = Math.hypot(x - ripple.x, y - ripple.y);
+            var rk = 0, travel = 0, pulse;
+            for (pulse = 0; pulse < 2; pulse++) {
+              var behind = R - dist - (pulse ? RIPPLE_ECHO : 0);
+              if (behind <= 0 || behind >= RIPPLE_FRONT + RIPPLE_TAIL) continue;
+              var rise = behind < RIPPLE_FRONT ? Math.sin(behind / RIPPLE_FRONT * Math.PI / 2) : 1;
+              rise *= rise;
+              var z = behind < RIPPLE_FRONT ? 0 : (behind - RIPPLE_FRONT) / RIPPLE_TAIL;
+              var fall = 1 - z * z * (3 - 2 * z);
+              var kk = rise * fall * (pulse ? RIPPLE_ECHO_AMP : 1) * (1 - 0.35 * Math.min(1, R / rfar));  // weaker with distance
+              if (kk > rk) { rk = kk; travel = behind / (RIPPLE_FRONT + RIPPLE_TAIL); }
+            }
+            if (rk > 0.002) {
+              ang += 6.283 * travel * travel * (3 - 2 * travel);        // one full turn, so it ends exactly where it began
+              arm = Math.max(arm, ARM * (1 + (RIPPLE_SCALE - 1) * rk));
+              var ra = Math.min(1, rk * 1.05);
+              if (ra > BASE_ALPHA + (MAX_ALPHA - BASE_ALPHA) * e) ctx.strokeStyle = 'rgba(255,255,255,' + ra.toFixed(3) + ')';
+            }
+          }
           var ca = Math.cos(ang) * arm, sa = Math.sin(ang) * arm;
           ctx.beginPath();
           ctx.moveTo(x - ca, y - sa); ctx.lineTo(x + ca, y + sa);
@@ -1005,6 +1108,131 @@
       return { start: start, stop: stop };
     })();
 
+    /* ---------- 30 second previews: one shared player for the play buttons ---------- */
+    (function () {
+      var API = 'https://portfolio-spotify-api-widget.vercel.app/api/preview';
+      var audio = new Audio();
+      audio.preload = 'none';
+      audio.volume = 0.85;
+      var cache = {};          // song -> promise of { url, explicit } (or null), so a song is only looked up once
+      var cur = null, curAfter = null;   // the button whose clip is loading or playing, and where its notices go
+      var note = null, noteTimer = 0, token = 0;
+
+      var ICONS = '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.2v9.6L10.8 6z"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5h2.8v9H2.5zM6.7 1.5h2.8v9H6.7z"/></svg><svg class="i-spin" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5a4.5 4.5 0 1 1-4.5 4.5"/></svg>';
+
+      function makeButton(title) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'pv';
+        b.innerHTML = ICONS;   // fixed markup, no data in it
+        label(b, title);
+        return b;
+      }
+      function label(b, title) {
+        var t = 'Play a 30 second preview' + (title ? ' of ' + title : '');
+        b.setAttribute('aria-label', t); b.title = t;
+      }
+
+      function setState(btn, state) {
+        btn.classList.toggle('is-playing', state === 'playing');
+        btn.classList.toggle('is-loading', state === 'loading');
+        btn.setAttribute('aria-pressed', String(state === 'playing'));
+      }
+      function clearNote() {
+        clearTimeout(noteTimer);
+        if (note && note.parentNode) note.parentNode.removeChild(note);
+        note = null;
+      }
+      function stop() {
+        token++;
+        try { audio.pause(); } catch (e) {}
+        audio.removeAttribute('src');
+        try { audio.load(); } catch (e) {}
+        if (cur) { setState(cur, 'idle'); cur = null; }
+        clearNote();
+      }
+
+      function safeClip(u) {
+        try {
+          var x = new URL(u), h = x.hostname;
+          return x.protocol === 'https:' && (h === 'audio-ssl.itunes.apple.com' || /\.mzstatic\.com$/.test(h) || /\.dzcdn\.net$/.test(h));
+        } catch (e) { return false; }
+      }
+      function lookup(t) {
+        var key = t.title + '\n' + t.artist + '\n' + (t.explicit ? 1 : 0);
+        if (!cache[key]) {
+          cache[key] = fetch(API + '?title=' + encodeURIComponent(t.title) + '&artist=' + encodeURIComponent(t.artist) + (t.explicit ? '&explicit=1' : ''))
+            .then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); })
+            .then(function (d) { return d && d.available === true && typeof d.url === 'string' && safeClip(d.url) ? { url: d.url, explicit: d.explicit === true } : null; })
+            .catch(function () { return null; })
+            .then(function (res) { if (!res) delete cache[key]; return res; });
+        }
+        return cache[key];
+      }
+
+      // A small notice under the song: a warning with choices, or a plain message that goes away by itself
+      function showNote(after, text, choices, plain) {
+        clearNote();
+        note = document.createElement('div');
+        note.className = 'pv-note' + (plain ? ' plain' : '');
+        note.setAttribute('role', plain ? 'status' : 'alertdialog');
+        var msg = document.createElement('span'); msg.textContent = text; note.appendChild(msg);
+        if (choices) {
+          var acts = document.createElement('span'); acts.className = 'acts';
+          choices.forEach(function (c) {
+            var b = document.createElement('button'); b.type = 'button'; b.textContent = c.label;
+            b.addEventListener('click', function (e) { e.stopPropagation(); c.run(); });
+            acts.appendChild(b);
+          });
+          note.appendChild(acts);
+        }
+        var host = typeof after === 'function' ? after() : after;
+        host.parentNode.insertBefore(note, host.nextSibling);
+        if (plain) noteTimer = setTimeout(clearNote, 3500);
+      }
+
+      function start(btn, t, after, acked) {
+        stop();
+        cur = btn; curAfter = after; setState(btn, 'loading');
+        var my = token;
+        lookup(t).then(function (res) {
+          if (my !== token) return;
+          if (!res) { stop(); showNote(after, 'No preview found for this song.', null, true); return; }
+          // the clip's own flag can catch an explicit song that Spotify's flag didn't
+          if (res.explicit && !acked) { stop(); warn(btn, t, after); return; }
+          audio.src = res.url;
+          var p = audio.play();
+          if (p && p.then) p.then(function () { if (my === token) setState(btn, 'playing'); })
+            .catch(function () { if (my === token) { stop(); showNote(after, 'The preview could not be played.', null, true); } });
+          else setState(btn, 'playing');
+        });
+      }
+
+      function warn(btn, t, after) {
+        showNote(after, 'This song has explicit lyrics. Play the preview anyway?', [
+          { label: 'Play', run: function () { start(btn, t, after, true); } },
+          { label: 'Cancel', run: clearNote }
+        ], false);
+      }
+
+      audio.addEventListener('ended', stop);
+      audio.addEventListener('error', function () { if (cur && audio.getAttribute('src')) { var a = curAfter; stop(); showNote(a, 'The preview could not be played.', null, true); } });
+      document.addEventListener('visibilitychange', function () { if (document.hidden && cur) stop(); });
+
+      // btn: the play button. getTrack: returns { title, artist, explicit }. after: the element the notice goes under.
+      function bind(btn, getTrack, after) {
+        btn.addEventListener('click', function (e) {
+          e.preventDefault(); e.stopPropagation();
+          if (cur === btn) { stop(); return; }
+          var t = getTrack();
+          if (!t || !t.title || !t.artist) return;
+          stop();
+          if (t.explicit) warn(btn, t, after); else start(btn, t, after, false);
+        });
+      }
+
+      window.Preview = { bind: bind, stop: stop, makeButton: makeButton, label: label };
+    })();
+
     /* ---------- Spotify widget ---------- */
     (function () {
       var API = 'https://portfolio-spotify-api-widget.vercel.app/api/now-playing';
@@ -1047,7 +1275,17 @@
         return new Date(then).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
       }
 
+      function explicitBadge() {
+        var e = document.createElement('span');
+        e.className = 'explicit'; e.textContent = 'E'; e.title = 'Explicit'; e.setAttribute('aria-label', 'Explicit');
+        return e;
+      }
+
+      var nowPv = document.getElementById('now-pv'), nowTrack = null;
+      Preview.bind(nowPv, function () { return nowTrack; }, box.querySelector('.now-body'));
+
       function showMessage(line1, line2) {
+        nowTrack = null; nowPv.hidden = true; Preview.stop();
         title.textContent = line1;
         artist.textContent = line2;
         art.style.display = 'none';
@@ -1072,7 +1310,12 @@
               link.rel = 'noopener';
             }
             title.appendChild(link);
+            if (data.explicit === true) title.appendChild(explicitBadge());
             artist.textContent = data.artist || '';
+            if (!nowTrack || nowTrack.title !== data.title || nowTrack.artist !== data.artist) Preview.stop();   // a new song ends the old clip
+            nowTrack = { title: data.title, artist: data.artist || '', explicit: data.explicit === true };
+            Preview.label(nowPv, data.title);
+            nowPv.hidden = !nowTrack.artist;
 
             if (typeof data.albumImageUrl === 'string' && data.albumImageUrl.indexOf('https://') === 0) {
               art.src = data.albumImageUrl;
@@ -1179,6 +1422,7 @@
         leave.onfinish = function () {
           if (my !== token) return;
           cancelAll();
+          Preview.stop();
           apply(view);
           var h1 = box.offsetHeight;
           if (h1 !== h0) {
@@ -1200,7 +1444,7 @@
       buttons.forEach(function (b) { b.addEventListener('click', function () { setView(b.getAttribute('data-view')); }); });
 
       // Build a list with textContent and createElement only, so API data is never parsed as HTML
-      function fill(ol, items, withArtist) {
+      function fill(ol, items, withArtist, playable) {
         ol.textContent = '';
         var hasImg = items.some(function (it) { return typeof it.image === 'string' && it.image.indexOf('https://') === 0; });
         ol.classList.toggle('has-img', hasImg);
@@ -1221,13 +1465,24 @@
           else { title = document.createElement('span'); title.className = 't'; }
           title.textContent = it.name;
           name.appendChild(title);
+          if (it.explicit === true) { var eb = document.createElement('span'); eb.className = 'explicit'; eb.textContent = 'E'; eb.title = 'Explicit'; eb.setAttribute('aria-label', 'Explicit'); name.appendChild(eb); }
           if (withArtist && it.artist) { var by = document.createElement('span'); by.className = 'by'; by.textContent = it.artist; name.appendChild(by); }
           var plays = document.createElement('span'); plays.className = 'plays';
           plays.textContent = it.plays + (it.plays === 1 ? ' play' : ' plays');
+          var end = document.createElement('span'); end.className = 'end';
+          var pvBtn = null;
+          if (playable && it.artist) {
+            pvBtn = Preview.makeButton(it.name);
+            (function (item, btn) {
+              Preview.bind(btn, function () { return { title: item.name, artist: item.artist, explicit: item.explicit === true }; }, function () { return bar; });
+            })(it, pvBtn);
+            end.appendChild(pvBtn);
+          }
+          end.appendChild(plays);
           var bar = document.createElement('span'); bar.className = 'bar';
           var fillEl = document.createElement('i'); fillEl.style.setProperty('--w', Math.max(4, Math.round(it.plays / max * 100)) + '%');
           bar.appendChild(fillEl);
-          li.appendChild(rank); if (thumb) li.appendChild(thumb); li.appendChild(name); li.appendChild(plays); li.appendChild(bar);
+          li.appendChild(rank); if (thumb) li.appendChild(thumb); li.appendChild(name); li.appendChild(end); li.appendChild(bar);
           ol.appendChild(li);
         });
       }
@@ -1241,7 +1496,7 @@
         var artists = usable(d.artists), tracks = usable(d.tracks), albums = usable(d.albums);
         if (!artists.length && !tracks.length && !albums.length) return;
         fill(document.getElementById('top-artists'), artists, false);
-        fill(document.getElementById('top-tracks'), tracks, true);
+        fill(document.getElementById('top-tracks'), tracks, true, true);
         fill(document.getElementById('top-albums'), albums, true);
         if (typeof d.profileUrl === 'string' && d.profileUrl.indexOf('https://www.last.fm/') === 0) {
           document.getElementById('lastfm-link').href = d.profileUrl;
