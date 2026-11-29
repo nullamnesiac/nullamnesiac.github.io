@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta name="google-site-verification" content="zIci5n_iHQkUhBE4jKC-gDgXTuxGYnqHSCnJe1YfzZ8" />
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sameh Siddique | Computing Student</title>
@@ -378,6 +377,8 @@
     .name { display: inline-grid; margin: 0; }
     .name > span { grid-area: 1 / 1; white-space: nowrap; }
     .name .from, .name .sweep { display: none; }
+    /* the two animation copies of the text are drawn from an attribute, so the heading's real text appears only once */
+    .name .from::before, .name .sweep::before { content: attr(data-text); }
 
     @media (prefers-reduced-motion: no-preference) {
       html.js #splash-screen { position: fixed; inset: 0; z-index: 9999; display: block; }
@@ -687,8 +688,8 @@
   <main class="wrap">
     <header>
       <h1 class="name" id="name">
-        <span class="from" aria-hidden="true">nullamnesiac.</span>
-        <span class="sweep" aria-hidden="true">Sameh Siddique.</span>
+        <span class="from" aria-hidden="true" data-text="nullamnesiac."></span>
+        <span class="sweep" aria-hidden="true" data-text="Sameh Siddique."></span>
         <span class="to">Sameh Siddique.</span>
       </h1>
       <p class="lead">First-year Bachelor of Computing (Honours) student at Queen's University. I write Python and Java for coursework and build small tools with APIs and scripting on the side.</p>
