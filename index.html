@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta name="google-site-verification" content="zIci5n_iHQkUhBE4jKC-gDgXTuxGYnqHSCnJe1YfzZ8" />
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sameh Siddique | Computing Student</title>
@@ -1146,11 +1147,26 @@
       function stop() {
         token++;
         try { audio.pause(); } catch (e) {}
-        audio.removeAttribute('src');
-        try { audio.load(); } catch (e) {}
         if (cur) { setState(cur, 'idle'); cur = null; }
         clearNote();
       }
+
+      // iPhones and iPads only let a page start sound from inside a tap, and the clip's address arrives after a network
+      // request, which is too late. So the first tap "unlocks" the player with a silent, empty sound; after that the
+      // same player can be given the real clip whenever it is ready. Without this, songs that weren't looked up yet
+      // fail on phones with "The preview could not be played".
+      var SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+      var unlocked = false;
+      function unlock() {
+        if (unlocked) return;
+        unlocked = true;
+        try {
+          audio.src = SILENT;
+          var p = audio.play();
+          if (p && p.catch) p.catch(function () {});
+        } catch (e) {}
+      }
+      function isSilent() { return String(audio.src).indexOf('data:') === 0; }
 
       function safeClip(u) {
         try {
@@ -1192,6 +1208,7 @@
       }
 
       function start(btn, t, after, acked) {
+        unlock();   // must happen right here, inside the tap
         stop();
         cur = btn; curAfter = after; setState(btn, 'loading');
         var my = token;
@@ -1219,8 +1236,8 @@
         ], false);
       }
 
-      audio.addEventListener('ended', stop);
-      audio.addEventListener('error', function () { if (cur && audio.getAttribute('src')) { var a = curAfter; stop(); showNote(a, 'The preview could not be played.', null, true); } });
+      audio.addEventListener('ended', function () { if (!isSilent()) stop(); });
+      audio.addEventListener('error', function () { if (cur && !isSilent()) { var a = curAfter; stop(); showNote(a, 'The preview could not be played.', null, true); } });
       document.addEventListener('visibilitychange', function () { if (document.hidden && cur) stop(); });
 
       // btn: the play button. getTrack: returns { title, artist, explicit }. after: the element the notice goes under.
