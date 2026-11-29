@@ -1162,7 +1162,7 @@
         if (!cache[key]) {
           cache[key] = fetch(API + '?title=' + encodeURIComponent(t.title) + '&artist=' + encodeURIComponent(t.artist) + (t.explicit ? '&explicit=1' : ''))
             .then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); })
-            .then(function (d) { return d && d.available === true && typeof d.url === 'string' && safeClip(d.url) ? { url: d.url, explicit: d.explicit === true } : null; })
+            .then(function (d) { return d && d.available === true && typeof d.url === 'string' && safeClip(d.url) ? { url: d.url, explicit: d.explicit === true, cleanOnly: d.cleanOnly === true } : null; })
             .catch(function () { return null; })
             .then(function (res) { if (!res) delete cache[key]; return res; });
         }
@@ -1201,7 +1201,11 @@
           if (res.explicit && !acked) { stop(); warn(btn, t, after); return; }
           audio.src = res.url;
           var p = audio.play();
-          if (p && p.then) p.then(function () { if (my === token) setState(btn, 'playing'); })
+          if (p && p.then) p.then(function () {
+              if (my !== token) return;
+              setState(btn, 'playing');
+              if (res.cleanOnly) showNote(after, 'Only a clean version of this preview is available.', null, true);
+            })
             .catch(function () { if (my === token) { stop(); showNote(after, 'The preview could not be played.', null, true); } });
           else setState(btn, 'playing');
         });
