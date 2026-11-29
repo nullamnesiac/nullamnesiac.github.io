@@ -1117,6 +1117,7 @@
       audio.preload = 'none';
       audio.volume = 0.85;
       var cache = {};          // song -> promise of { url, explicit } (or null), so a song is only looked up once
+      var isPlaying = false;   // true once a clip has actually started, so a later load error means it broke mid-way
       var cur = null, curAfter = null;   // the button whose clip is loading or playing, and where its notices go
       var note = null, noteTimer = 0, token = 0;
 
@@ -1145,7 +1146,7 @@
         note = null;
       }
       function stop() {
-        token++;
+        token++; isPlaying = false;
         try { audio.pause(); } catch (e) {}
         if (cur) { setState(cur, 'idle'); cur = null; }
         clearNote();
@@ -1179,7 +1180,12 @@
         if (!cache[key]) {
           cache[key] = fetch(API + '?title=' + encodeURIComponent(t.title) + '&artist=' + encodeURIComponent(t.artist) + (t.explicit ? '&explicit=1' : ''))
             .then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); })
-            .then(function (d) { return d && d.available === true && typeof d.url === 'string' && safeClip(d.url) ? { url: d.url, explicit: d.explicit === true, cleanOnly: d.cleanOnly === true } : null; })
+            .then(function (d) {
+              if (!d || d.available !== true || typeof d.url !== 'string' || !safeClip(d.url)) return null;
+              var alts = (Array.isArray(d.alternatives) ? d.alternatives : []).filter(function (a) { return a && typeof a.url === 'string' && safeClip(a.url); })
+                .map(function (a) { return { url: a.url, explicit: a.explicit === true }; });
+              return { url: d.url, explicit: d.explicit === true, alts: alts };
+            })
             .catch(function () { return null; })
             .then(function (res) { if (!res) delete cache[key]; return res; });
         }
@@ -1217,16 +1223,28 @@
           if (!res) { stop(); showNote(after, 'No preview found for this song.', null, true); return; }
           // the clip's own flag can catch an explicit song that Spotify's flag didn't
           if (res.explicit && !acked) { stop(); warn(btn, t, after); return; }
-          audio.src = res.url;
-          var p = audio.play();
-          if (p && p.then) p.then(function () {
-              if (my !== token) return;
-              setState(btn, 'playing');
-              if (res.cleanOnly) showNote(after, 'Only a clean version of this preview is available.', null, true);
-            })
-            .catch(function () { if (my === token) { stop(); showNote(after, 'The preview could not be played.', null, true); } });
-          else setState(btn, 'playing');
+          playClips(btn, t, after, acked, res, my);
         });
+      }
+
+      // Plays the first clip that works. If one fails to load or play, the next one for the same song is tried.
+      function playClips(btn, t, after, acked, res, my) {
+        var queue = [{ url: res.url, explicit: res.explicit }].concat(res.alts).filter(function (c) { return acked || t.explicit || !c.explicit; });
+        (function attempt(i) {
+          if (my !== token) return;
+          if (i >= queue.length) { stop(); showNote(after, 'The preview could not be played.', null, true); return; }
+          var clip = queue[i];
+          audio.src = clip.url;
+          var p = audio.play();
+          var onPlaying = function () {
+            if (my !== token) return;
+            setState(btn, 'playing'); isPlaying = true;
+            // the clip that actually played is clean, but the song is explicit
+            if (t.explicit && !clip.explicit) showNote(after, 'Only a clean version of this preview is available.', null, true);
+          };
+          if (p && p.then) p.then(onPlaying).catch(function () { attempt(i + 1); });   // this clip failed: try the next one
+          else onPlaying();
+        })(0);
       }
 
       function warn(btn, t, after) {
@@ -1237,7 +1255,7 @@
       }
 
       audio.addEventListener('ended', function () { if (!isSilent()) stop(); });
-      audio.addEventListener('error', function () { if (cur && !isSilent()) { var a = curAfter; stop(); showNote(a, 'The preview could not be played.', null, true); } });
+      audio.addEventListener('error', function () { if (cur && isPlaying && !isSilent()) { var a = curAfter; stop(); showNote(a, 'The preview could not be played.', null, true); } });
       document.addEventListener('visibilitychange', function () { if (document.hidden && cur) stop(); });
 
       // btn: the play button. getTrack: returns { title, artist, explicit }. after: the element the notice goes under.
