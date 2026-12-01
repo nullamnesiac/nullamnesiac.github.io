@@ -15,6 +15,7 @@
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="spotify-widget-preview" href="widget_preview.png">
   <script>document.documentElement.classList.add("js");</script>
   <noscript><style>.now { display: none; }</style></noscript>
   <style>
@@ -766,9 +767,9 @@
       </div>
     </header>
 
-    <!-- Instagram carousel. It stays hidden until you add at least one <li class="slide"> below.
-         Save each photo into the assets/photos folder, then copy the example <li> once per photo.
-         Describe what is in the photo in the alt text. Photos are never cropped. -->
+    <!-- Instagram carousel. It stays hidden until I add at least one <li class="slide"> below.
+         save each photo into the assets/photos folder, then copy the example <li> once per photo.
+         Describe what is in the photo in the alt text. (Photos are never cropped.) -->
     <section id="photography" class="photos" aria-labelledby="photo-heading">
       <p class="eyebrow">As seen on <a href="https://www.instagram.com/nullamnesiac/" target="_blank" rel="noopener">Instagram</a></p>
       <h2 id="photo-heading">Photography</h2>
@@ -802,6 +803,10 @@
       <article class="project">
         <h3>Spotify Now Playing Widget</h3>
         <ul class="tags"><li>JavaScript</li><li>Spotify Web API</li><li>Vercel</li></ul>
+        <figure>
+          <img src="assets/widget_preview.png" alt="A static demonstration of the widget." width="360" height="240" loading="lazy">
+          <figcaption>You can scroll up to the real thing you know...</figcaption>
+        </figure>
         <p>The widget at the top of this page. A small serverless API on Vercel talks to the Spotify Web API, so my credentials never reach the browser. The page asks it for my current track every 10 seconds, and when nothing is playing it shows the last track I played.</p>
         <p><a href="https://github.com/nullamnesiac/spotify-widget-api" target="_blank" rel="noopener">View source on GitHub</a></p>
       </article>
