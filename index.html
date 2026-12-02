@@ -124,39 +124,44 @@
     }
 
     /* Spotify panel */
-    /* The Spotify and Steam panels sit together under the links. Each is a button row that opens to show more. */
-    .widgets { display: flex; flex-direction: column; gap: 0.75rem; max-width: 26rem; margin-top: 2rem; }
+    /* Under the contact tiles sit two live tiles (Spotify and Steam). A tile opens its panel below; one is open at a time. */
+    .widgets { margin-top: 0.9rem; }
+    .wlinks li[hidden] { display: none; }
+    .wtile { width: 5.6rem; height: 5.6rem; gap: 0.35rem; padding: 0; font: inherit; cursor: pointer; }
+    .wtile img { width: 24px; height: 24px; flex: none; }
+    .wtile em { max-width: 4.8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: normal 0.6rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.02em; color: var(--muted); }
+    /* the dot says whether I'm live, the arrow in the corner says it opens */
+    .wtile .wd { position: absolute; top: 0.55rem; right: 0.55rem; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--muted); opacity: 0.6; }
+    .wtile.live .wd { background: var(--live); opacity: 1; box-shadow: 0 0 8px rgba(61, 220, 122, 0.8); }
+    .wtile.live em { color: var(--live); }
+    .wtile .wc { position: absolute; top: 0.5rem; left: 0.55rem; width: 10px; height: 10px; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.38s cubic-bezier(0.2, 0.7, 0.2, 1), stroke 0.2s ease; }
+    .wtile:hover .wc, .wtile:focus-visible .wc { stroke: #fff; }
+    .wtile.open { border-color: rgba(255, 255, 255, 0.55); background-color: rgba(255, 255, 255, 0.1); }
+    .wtile.open .wc { transform: rotate(180deg); stroke: #fff; }
+    @media (max-width: 30rem) { .wtile { width: 5.2rem; height: 5.2rem; } .wtile span { font-size: 0.66rem; } }
+    @media (max-width: 24rem) { .wtile { width: 4.8rem; height: 4.8rem; } }
+    /* the panel under the tiles slides open by animating its row from 0fr to 1fr */
+    .wslot { display: grid; grid-template-rows: 0fr; visibility: hidden; max-width: 26rem; transition: grid-template-rows 0.38s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s linear 0.38s; }
+    .wslot.open { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s, 0s; }
+    .wslot-in { min-height: 0; overflow: hidden; padding: 0 0.5rem; margin: 0 -0.5rem; }
+    .wslot.open .wslot-in { padding-top: 0.9rem; padding-bottom: 1.4rem; margin-bottom: -1.4rem; }
     .now { overflow: hidden; }
-    .now[hidden] { display: none; }
     .now.open:has(.now-pane a[href]) { cursor: pointer; }
     .now-head {
       position: relative; z-index: 3;
       display: flex; align-items: center; gap: 0.6rem;
-      width: 100%; box-sizing: border-box; margin: 0; padding: var(--py) var(--px);
-      border: 0; border-radius: 0; background: transparent;
-      font: inherit; font-size: 0.9rem; color: var(--muted); text-align: left;
-      cursor: pointer; transition: background-color 0.2s ease;
+      margin: 0; padding: var(--py) var(--px) 0.35rem;
+      font-size: 0.9rem; color: var(--muted);
     }
-    .now-head:hover, .now-head:focus-visible { background: rgba(255, 255, 255, 0.05); }
-    .now-head:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
-    .now-head img, .now-head svg.brand { width: 20px; height: 20px; flex: none; }
-    .now-head svg.brand { fill: none; stroke: var(--text); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
     .ht { flex: 1; min-width: 0; }
     .ht-l1 { display: flex; align-items: center; gap: 0.5rem; }
-    .ht-l2 { display: block; margin-top: 0.2rem; font-size: 0.88rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .now.open .ht-l2, .ht-l2:empty { display: none; }
     .now-head .refresh { margin-left: 0; }
-    /* the square with the arrow: it is what says "this opens" */
-    .chev { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 4px; background: rgba(255, 255, 255, 0.05); color: var(--text); transition: border-color 0.2s ease, background-color 0.2s ease; }
-    .chev svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.38s cubic-bezier(0.2, 0.7, 0.2, 1); }
-    .now-head:hover .chev, .now-head:focus-visible .chev { border-color: rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.12); }
-    .now.open .chev svg { transform: rotate(180deg); }
-    /* the body slides open by animating its row from 0fr to 1fr; while closed it is hidden from clicks and tabbing */
-    .fold { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.38s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s linear 0.38s; }
-    .now.open .fold { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s, 0s; }
-    .fold-in { min-height: 0; overflow: hidden; }
+    .chev { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 4px; background: rgba(255, 255, 255, 0.05); color: var(--text); cursor: pointer; transition: border-color 0.2s ease, background-color 0.2s ease; }
+    .chev svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transform: rotate(180deg); }
+    .chev:hover, .chev:focus-visible { border-color: rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.12); }
+    @media (prefers-reduced-motion: reduce) { .wslot, .wtile .wc { transition: none; } }
+    .now-head img { width: 20px; height: 20px; flex: none; }
     .fold-pad { padding: 0.15rem var(--px) var(--py); }
-    @media (prefers-reduced-motion: reduce) { .fold, .chev svg { transition: none; } }
     /* Refresh timer: a gel-like drop that swells out of the centre of a small glass across the 10 seconds until the next
        check, gives one soft pulse, then releases into two ripples as it collapses, so the end of one cycle is the
        start of the next with no jump. The drop has a wobbling edge, a faint halo behind it and a highlight. */
@@ -776,14 +781,35 @@
       </nav>
 
       <div class="widgets">
+      <ul class="links wlinks" aria-label="Live panels">
+        <li>
+          <button class="tile wtile" id="now-tile" type="button" data-opens="now" aria-expanded="false" aria-controls="now">
+            <i class="wd" aria-hidden="true"></i>
+            <img src="assets/spotify-icon.svg" alt="" width="24" height="24">
+            <span>Spotify</span>
+            <em id="now-tile-sub">Listening</em>
+            <svg class="wc" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>
+          </button>
+        </li>
+        <li hidden>
+          <button class="tile wtile" id="steam-tile" type="button" data-opens="steam" aria-expanded="false" aria-controls="steam">
+            <i class="wd" aria-hidden="true"></i>
+            <img src="assets/steam-icon.svg" alt="" width="24" height="24">
+            <span>Steam</span>
+            <em id="steam-tile-sub">Games</em>
+            <svg class="wc" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>
+          </button>
+        </li>
+      </ul>
+      <div class="wslot" inert><div class="wslot-in">
       <div class="now" id="now">
-        <button class="now-head" id="now-toggle" type="button" aria-expanded="false" aria-controls="now-fold">
+        <div class="now-head">
           <img src="assets/spotify-icon.svg" alt="" width="20" height="20">
-          <span class="ht"><span class="ht-l1"><span class="dot" aria-hidden="true"></span><span id="now-label">Spotify</span></span><span class="ht-l2" id="now-sum"></span></span>
+          <span class="ht"><span class="ht-l1"><span class="dot" aria-hidden="true"></span><span id="now-label">Spotify</span></span></span>
           <span class="refresh" id="refresh" aria-hidden="true" title="Refreshes every 10 seconds"><i class="halo"></i><i class="core"></i><i class="ripple"></i><i class="ripple r2"></i></span>
-          <span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></span>
-        </button>
-        <div class="fold" id="now-fold" inert><div class="fold-in"><div class="fold-pad">
+          <button class="chev" type="button" aria-label="Close Spotify"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
+        </div>
+        <div class="fold" id="now-fold"><div class="fold-in"><div class="fold-pad">
           <div class="now-tabs" id="now-tabs" hidden>
             <button type="button" data-view="now" aria-pressed="true">Now playing</button>
             <button type="button" data-view="artists" aria-pressed="false">Artists</button>
@@ -811,14 +837,15 @@
           </p>
         </div></div></div>
       </div>
-
-      <div class="now steam" id="steam" hidden>
-        <button class="now-head" id="steam-toggle" type="button" aria-expanded="false" aria-controls="steam-fold">
-          <svg class="brand" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5h11a4.5 4.5 0 0 1 4.4 3.6l.7 4a2.7 2.7 0 0 1-4.7 2.2L16 15H8l-1.9 1.3a2.7 2.7 0 0 1-4.7-2.2l.7-4a4.5 4.5 0 0 1 4.4-3.6z"/><path d="M7.5 9.5v3M6 11h3"/><circle cx="16" cy="9.8" r="0.5"/><circle cx="17.8" cy="11.8" r="0.5"/></svg>
-          <span class="ht"><span class="ht-l1"><span class="dot" aria-hidden="true"></span><span id="steam-label">Steam</span></span><span class="ht-l2" id="steam-sum"></span></span>
-          <span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></span>
-        </button>
-        <div class="fold" id="steam-fold" inert><div class="fold-in"><div class="fold-pad">
+      </div></div>
+      <div class="wslot" inert><div class="wslot-in">
+      <div class="now steam" id="steam">
+        <div class="now-head">
+          <img src="assets/steam-icon.svg" alt="" width="20" height="20">
+          <span class="ht"><span class="ht-l1"><span class="dot" aria-hidden="true"></span><span id="steam-label">Steam</span></span></span>
+          <button class="chev" type="button" aria-label="Close Steam"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button>
+        </div>
+        <div class="fold" id="steam-fold"><div class="fold-in"><div class="fold-pad">
           <div class="sg-hero" id="steam-hero" hidden>
             <a id="steam-hero-img" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img id="steam-art" alt="" width="460" height="215"></a>
             <p class="now-title" id="steam-title"></p>
@@ -827,10 +854,11 @@
           <p class="sg-cap" id="steam-cap" hidden>Past two weeks</p>
           <ol class="games" id="steam-games"></ol>
           <p class="now-foot">
-            <a class="foot-spotify" id="steam-profile" href="https://steamcommunity.com/" target="_blank" rel="noopener" hidden><span>My Steam profile</span><svg class="go" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10l6-6M5 4h5v5"/></svg></a>
+            <a class="foot-spotify" id="steam-profile" href="https://steamcommunity.com/" target="_blank" rel="noopener" hidden><span>My Steam profile!</span><svg class="go" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10l6-6M5 4h5v5"/></svg></a>
           </p>
         </div></div></div>
       </div>
+      </div></div>
       </div>
     </header>
 
@@ -1341,18 +1369,29 @@
       window.Preview = { bind: bind, stop: stop, makeButton: makeButton, label: label };
     })();
 
-    /* ---------- Open and close for the Spotify and Steam panels ---------- */
-    function Collapse(box, onChange) {
-      var btn = box.querySelector('.now-head'), fold = box.querySelector('.fold');
-      function set(open) {
-        box.classList.toggle('open', open);
-        btn.setAttribute('aria-expanded', String(open));
-        if (open) { fold.removeAttribute('inert'); } else { fold.setAttribute('inert', ''); }
-        if (onChange) onChange(open);
+    /* ---------- The Spotify and Steam tiles: each opens its panel below the tiles, one at a time ---------- */
+    var Panels = (function () {
+      var items = [];
+      function set(it, open) {
+        it.box.classList.toggle('open', open);
+        it.slot.classList.toggle('open', open);
+        it.tile.classList.toggle('open', open);
+        it.tile.setAttribute('aria-expanded', String(open));
+        if (open) { it.slot.removeAttribute('inert'); } else { it.slot.setAttribute('inert', ''); }
+        if (it.cb) it.cb(open);
       }
-      btn.addEventListener('click', function () { set(!box.classList.contains('open')); });
-      set(false);
-    }
+      return function (box, onChange) {
+        var it = { box: box, cb: onChange, slot: box.parentNode.parentNode, tile: document.querySelector('[data-opens="' + box.id + '"]') };
+        items.push(it);
+        it.tile.addEventListener('click', function () {
+          var willOpen = !box.classList.contains('open');
+          items.forEach(function (o) { if (o !== it && o.box.classList.contains('open')) set(o, false); });
+          set(it, willOpen);
+        });
+        box.querySelector('.chev').addEventListener('click', function () { set(it, false); it.tile.focus(); });
+        set(it, false);
+      };
+    })();
 
     /* ---------- Spotify widget ---------- */
     (function () {
@@ -1364,11 +1403,11 @@
       var artist = document.getElementById('now-artist');
       var timer = null;
       var ring = document.getElementById('refresh');
-      var sum = document.getElementById('now-sum');
       var lastSeenPlaying = 0;
+      var tile = document.getElementById('now-tile'), tileSub = document.getElementById('now-tile-sub');
 
       // Open and close: the clip stops and the waveform rests while the panel is shut
-      Collapse(box, function (open) {
+      Panels(box, function (open) {
         Preview.stop();
         if (!open) { Wave.stop(); }
         else if (box.classList.contains('is-playing') && box.getAttribute('data-view') !== 'artists' && box.getAttribute('data-view') !== 'tracks' && box.getAttribute('data-view') !== 'albums') { Wave.start(); }
@@ -1385,6 +1424,8 @@
 
       function setState(text, playing) {
         label.textContent = text;
+        tileSub.textContent = playing ? 'Playing' : (text === 'Spotify' || text === 'Last played' ? 'Idle' : text.replace(/^Last played /, ''));
+        tile.classList.toggle('live', playing);
         box.classList.toggle('is-playing', playing);
         // The class change makes the canvas visible, so start it afterwards
         if (playing && box.classList.contains('open')) { Wave.start(); } else { Wave.stop(); }
@@ -1418,7 +1459,6 @@
         nowTrack = null; nowPv.hidden = true; Preview.stop();
         title.textContent = line1;
         artist.textContent = line2;
-        sum.textContent = '';
         art.style.display = 'none';
         art.removeAttribute('src');
         art.alt = '';
@@ -1443,7 +1483,6 @@
             title.appendChild(link);
             if (data.explicit === true) title.appendChild(explicitBadge());
             artist.textContent = data.artist || '';
-            sum.textContent = data.title + (data.artist ? ' \u00b7 ' + data.artist : '');
             if (!nowTrack || nowTrack.title !== data.title || nowTrack.artist !== data.artist) Preview.stop();   // a new song ends the old clip
             nowTrack = { title: data.title, artist: data.artist || '', explicit: data.explicit === true };
             Preview.label(nowPv, data.title);
@@ -1510,7 +1549,6 @@
       var API = 'https://portfolio-spotify-api-widget.vercel.app/api/steam';
       var box = document.getElementById('steam');
       var label = document.getElementById('steam-label');
-      var sum = document.getElementById('steam-sum');
       var hero = document.getElementById('steam-hero');
       var heroLink = document.getElementById('steam-hero-img');
       var art = document.getElementById('steam-art');
@@ -1520,8 +1558,9 @@
       var list = document.getElementById('steam-games');
       var profile = document.getElementById('steam-profile');
       var loaded = false, timer = null;
+      var tile = document.getElementById('steam-tile'), tileSub = document.getElementById('steam-tile-sub');
 
-      Collapse(box);
+      Panels(box);
 
       function ago(iso) {
         var then = typeof iso === 'string' ? Date.parse(iso) : NaN;
@@ -1554,10 +1593,11 @@
         var g = d.game && typeof d.game.name === 'string' ? d.game : null;
         var recent = (Array.isArray(d.recent) ? d.recent : []).filter(function (x) { return x && typeof x.name === 'string'; });
         box.classList.toggle('is-playing', !!(d.isPlaying && g));
+        tile.classList.toggle('live', !!(d.isPlaying && g));
 
         if (g) {
           label.textContent = d.isPlaying ? 'Playing now' : (ago(g.lastPlayed) ? 'Last played ' + ago(g.lastPlayed) : 'Last played');
-          sum.textContent = g.name;
+          tileSub.textContent = d.isPlaying ? 'Playing' : (ago(g.lastPlayed) || 'Games');
           hero.hidden = false;
           var src = img(g.image);
           if (src) { art.src = src; art.alt = 'Cover art for ' + g.name; art.hidden = false; heroLink.href = store(g.url) || '#'; heroLink.hidden = false; }
@@ -1567,7 +1607,7 @@
           sub.textContent = hrs(g.hoursTotal) ? hrs(g.hoursTotal) + ' on record' : '';
         } else {
           label.textContent = 'Steam';
-          sum.textContent = recent.length ? recent[0].name : '';
+          tileSub.textContent = 'Games';
           hero.hidden = true;
         }
 
@@ -1599,7 +1639,7 @@
 
         if (typeof d.profileUrl === 'string' && d.profileUrl.indexOf('https://steamcommunity.com/') === 0) { profile.href = d.profileUrl; profile.hidden = false; }
         else { profile.hidden = true; }
-        box.hidden = false;
+        tile.parentNode.hidden = false;
         loaded = true;
       }
 
@@ -1608,7 +1648,7 @@
           var r = await fetch(API);
           if (!r.ok) throw new Error('Bad response');
           var d = await r.json();
-          if (!d || !d.available || (!d.game && !(d.recent && d.recent.length))) { if (!loaded) box.hidden = true; return; }
+          if (!d || !d.available || (!d.game && !(d.recent && d.recent.length))) { if (!loaded) tile.parentNode.hidden = true; return; }
           render(d);
         } catch (e) { /* keep whatever is showing; with nothing yet, the panel stays hidden */ }
       }
