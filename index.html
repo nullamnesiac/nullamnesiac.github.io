@@ -112,6 +112,10 @@
     .skills { padding: 1.25rem 1.4rem; }
 
     section { margin-top: 3.25rem; }
+    .updated { margin: 3.25rem 0 0; font: 0.72rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.03em; color: var(--muted); }
+    .updated[hidden] { display: none; }
+    .updated a { color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--muted); }
+    .updated a:hover { color: var(--link); border-bottom-style: solid; }
 
     /* Background: a grid of small plus signs, drawn on one canvas (see script) */
     #plus-field {
@@ -743,6 +747,7 @@
         <span class="from" aria-hidden="true" data-text="nullamnesiac."></span>
         <span class="sweep" aria-hidden="true" data-text="Sameh Siddique."></span>
         <span class="to">Sameh Siddique.</span>
+        <p class="updated" id="updated" hidden>Last updated <a id="updated-link" href="https://github.com/nullamnesiac/nullamnesiac.github.io" target="_blank" rel="noopener"><time id="updated-time"></time></a></p>
       </h1>
       <p class="lead">First-year Bachelor of Computing (Honours) student at Queen's University. I write Python and Java for coursework and build small tools with APIs and scripting on the side.</p>
       <p class="interests">I am interested in software engineering, systems, data structures and algorithms, web development, and games. Outside of coursework I am into photography and tech products.</p>
@@ -786,7 +791,7 @@
       <div class="now wcard" id="now">
         <button class="wface" id="now-tile" type="button" aria-expanded="false" aria-controls="now-body">
           <i class="wd" aria-hidden="true"></i>
-          <img src="assets/spotify_icon.svg" alt="" width="24" height="24">
+          <img src="assets/spotify-icon.svg" alt="" width="24" height="24">
           <span class="wn">Spotify</span>
           <em class="ws" id="now-tile-sub">Listening</em>
           <em class="wl" id="now-label">Spotify</em>
@@ -816,7 +821,7 @@
           <div class="now-pane" data-pane="tracks" hidden><ol class="top-list" id="top-tracks"></ol></div>
           <div class="now-pane" data-pane="albums" hidden><ol class="top-list" id="top-albums"></ol></div>
           <p class="now-foot">
-            <a class="foot-spotify" href="https://open.spotify.com/user/31ooq3ku2rpoedoa6sqhs7fu4wi4" target="_blank" rel="noopener"><img src="assets/spotify_icon.svg" alt="" width="16" height="16"><span>My Spotify profile!</span><svg class="go" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10l6-6M5 4h5v5"/></svg></a>
+            <a class="foot-spotify" href="https://open.spotify.com/user/31ooq3ku2rpoedoa6sqhs7fu4wi4" target="_blank" rel="noopener"><img src="assets/spotify-icon.svg" alt="" width="16" height="16"><span>My Spotify profile!</span><svg class="go" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10l6-6M5 4h5v5"/></svg></a>
             <span class="foot-top" hidden>Past 4 weeks on <a id="top-link" href="https://open.spotify.com/user/31ooq3ku2rpoedoa6sqhs7fu4wi4" target="_blank" rel="noopener">Spotify</a></span>
           </p>
         </div></div></div>
@@ -825,7 +830,7 @@
       <div class="now wcard steam" id="steam" hidden>
         <button class="wface" id="steam-tile" type="button" aria-expanded="false" aria-controls="steam-body">
           <i class="wd" aria-hidden="true"></i>
-          <img src="assets/steam_icon.svg" alt="" width="24" height="24">
+          <img src="assets/steam-icon.svg" alt="" width="24" height="24">
           <span class="wn">Steam</span>
           <em class="ws" id="steam-tile-sub">Games</em>
           <em class="wl" id="steam-label">Steam</em>
@@ -897,6 +902,8 @@
         <p>A custom Touch Bar layout for MTMR. It shows the current Spotify track with play/pause and skip controls, a battery readout that parses <code>pmset</code> output, and swipe gestures. It is based on community presets and extended with my own AppleScript and shell code.</p>
         <p><a href="https://github.com/nullamnesiac/mtmr-touchbar-config" target="_blank" rel="noopener">View source on GitHub</a></p>
       </article>
+
+      <!-- TODO: add the QKRT and Qflow sections here once I find a good way to present them, copy one <article class="project"> block above, then change the title, the tags, the description and the link -->
     </section>
 
     <section id="skills">
@@ -927,6 +934,7 @@
         </dd>
       </dl>
     </section>
+
   </main>
 
   <script>
@@ -1800,6 +1808,37 @@
         return true;
       }
       get(API).then(show).catch(function () { /* no data: the panel just stays as it is */ });
+    })();
+
+    /* ---------- "Last updated": the time of the latest commit that changed index.html ---------- */
+    (function () {
+      var URL_ = 'https://api.github.com/repos/nullamnesiac/nullamnesiac.github.io/commits?path=index.html&per_page=1';
+      var KEY = 'lastIndexCommit', MAX_AGE = 10 * 60 * 1000;
+      var box = document.getElementById('updated'), t = document.getElementById('updated-time'), a = document.getElementById('updated-link');
+
+      function show(iso, link) {
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return false;
+        t.dateTime = d.toISOString();
+        t.textContent = d.toLocaleString('en-CA', { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+        if (typeof link === 'string' && link.indexOf('https://github.com/nullamnesiac/') === 0) a.href = link;
+        box.hidden = false;
+        return true;
+      }
+      // GitHub allows only a few anonymous requests an hour, so a recent answer is kept for the rest of the visit
+      try {
+        var saved = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+        if (saved && Date.now() - saved.at < MAX_AGE && show(saved.iso, saved.link)) return;
+      } catch (e) {}
+      fetch(URL_, { headers: { Accept: 'application/vnd.github+json' } })
+        .then(function (r) { if (!r.ok) throw new Error('Bad response'); return r.json(); })
+        .then(function (list) {
+          var c = Array.isArray(list) ? list[0] : null;
+          var iso = c && c.commit && c.commit.committer && c.commit.committer.date;
+          if (!iso || !show(iso, c.html_url)) return;
+          try { sessionStorage.setItem(KEY, JSON.stringify({ at: Date.now(), iso: iso, link: c.html_url })); } catch (e) {}
+        })
+        .catch(function () { /* no date: the line stays hidden */ });
     })();
 
     /* ---------- Photography carousel ---------- */
