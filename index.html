@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta name="google-site-verification" content="zIci5n_iHQkUhBE4jKC-gDgXTuxGYnqHSCnJe1YfzZ8" />
   <meta charset="UTF-8">
+  <meta name="google-site-verification" content="zIci5n_iHQkUhBE4jKC-gDgXTuxGYnqHSCnJe1YfzZ8" />
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sameh Siddique | Computing Student</title>
   <meta name="description" content="Portfolio of Sameh Siddique, a first-year Bachelor of Computing (Honours) student at Queen's University.">
@@ -15,7 +15,6 @@
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="spotify-widget-preview" href="widget_preview.png">
   <script>document.documentElement.classList.add("js");</script>
   <noscript><style>.now { display: none; }</style></noscript>
   <style>
@@ -107,7 +106,7 @@
     @media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
 
     /* Panels */
-    .now { --px: 1.1rem; --py: 1rem; padding: var(--py) var(--px); }
+    .now { --px: 1.1rem; --py: 1rem; padding: 0; }
     .project { margin: 0 0 1rem; padding: 1.25rem 1.4rem; }
     .project:last-child { margin-bottom: 0; padding-bottom: 1.25rem; }
     .skills { padding: 1.25rem 1.4rem; }
@@ -125,18 +124,39 @@
     }
 
     /* Spotify panel */
-    .now {
-      max-width: 26rem;
-      margin-top: 2rem;
-      overflow: hidden;
-    }
-    .now:has(a[href]) { cursor: pointer; }
+    /* The Spotify and Steam panels sit together under the links. Each is a button row that opens to show more. */
+    .widgets { display: flex; flex-direction: column; gap: 0.75rem; max-width: 26rem; margin-top: 2rem; }
+    .now { overflow: hidden; }
+    .now[hidden] { display: none; }
+    .now.open:has(.now-pane a[href]) { cursor: pointer; }
     .now-head {
-      display: flex; align-items: center; gap: 0.5rem;
-      margin: 0 0 0.75rem;
-      font-size: 0.9rem; color: var(--muted);
+      position: relative; z-index: 3;
+      display: flex; align-items: center; gap: 0.6rem;
+      width: 100%; box-sizing: border-box; margin: 0; padding: var(--py) var(--px);
+      border: 0; border-radius: 0; background: transparent;
+      font: inherit; font-size: 0.9rem; color: var(--muted); text-align: left;
+      cursor: pointer; transition: background-color 0.2s ease;
     }
-    .now-head img { width: 20px; height: 20px; flex: none; }
+    .now-head:hover, .now-head:focus-visible { background: rgba(255, 255, 255, 0.05); }
+    .now-head:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
+    .now-head img, .now-head svg.brand { width: 20px; height: 20px; flex: none; }
+    .now-head svg.brand { fill: none; stroke: var(--text); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .ht { flex: 1; min-width: 0; }
+    .ht-l1 { display: flex; align-items: center; gap: 0.5rem; }
+    .ht-l2 { display: block; margin-top: 0.2rem; font-size: 0.88rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .now.open .ht-l2, .ht-l2:empty { display: none; }
+    .now-head .refresh { margin-left: 0; }
+    /* the square with the arrow: it is what says "this opens" */
+    .chev { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 4px; background: rgba(255, 255, 255, 0.05); color: var(--text); transition: border-color 0.2s ease, background-color 0.2s ease; }
+    .chev svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.38s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    .now-head:hover .chev, .now-head:focus-visible .chev { border-color: rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.12); }
+    .now.open .chev svg { transform: rotate(180deg); }
+    /* the body slides open by animating its row from 0fr to 1fr; while closed it is hidden from clicks and tabbing */
+    .fold { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.38s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s linear 0.38s; }
+    .now.open .fold { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s, 0s; }
+    .fold-in { min-height: 0; overflow: hidden; }
+    .fold-pad { padding: 0.15rem var(--px) var(--py); }
+    @media (prefers-reduced-motion: reduce) { .fold, .chev svg { transition: none; } }
     /* Refresh timer: a gel-like drop that swells out of the centre of a small glass across the 10 seconds until the next
        check, gives one soft pulse, then releases into two ripples as it collapses, so the end of one cycle is the
        start of the next with no jump. The drop has a wobbling edge, a faint halo behind it and a highlight. */
@@ -253,7 +273,7 @@
     .top-list .end { display: flex; align-items: center; gap: 0.65rem; }
     .top-list .end .plays { min-width: 4.8rem; text-align: right; }   /* keeps the play buttons in one column */
     .top-list .pv { width: 28px; height: 28px; }
-    /* Last.fm top lists */
+    /* Spotify top lists */
     .top-list { list-style: none; margin: 0; padding: 0; }
     .top-list li {
       position: relative; z-index: 2;
@@ -276,15 +296,15 @@
     @keyframes barIn { from { transform: scaleX(0); } }
     @media (prefers-reduced-motion: reduce) { .top-list .bar i { animation: none !important; } }
     .now[data-view]:not([data-view="now"]) .refresh { visibility: hidden; }
-    .now-foot .foot-lastfm { color: var(--muted); }
-    .now-foot .foot-lastfm a { color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--muted); }
-    .now-foot .foot-lastfm a:hover { color: var(--link); border-bottom-style: solid; }
+    .now-foot .foot-top { color: var(--muted); }
+    .now-foot .foot-top a { color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--muted); }
+    .now-foot .foot-top a:hover { color: var(--link); border-bottom-style: solid; }
     .now-foot [hidden] { display: none; }
     .now-foot { position: relative; z-index: 2; margin: 1rem calc(var(--px) * -1) calc(var(--py) * -1); padding: 0; border-top: 1px solid var(--rule); font: 0.78rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.03em; }
     .now-foot a { color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--muted); }
     .now-foot a:hover { color: var(--link); border-bottom-style: solid; }
-    .now-foot .foot-lastfm { display: block; padding: 0.85rem var(--px); }
-    .now-foot .foot-lastfm[hidden] { display: none; }
+    .now-foot .foot-top { display: block; padding: 0.85rem var(--px); }
+    .now-foot .foot-top[hidden] { display: none; }
     /* the whole strip, edge to edge, is the link and lights up on hover */
     .now-foot a.foot-spotify { display: flex; align-items: center; gap: 0.55rem; padding: 0.85rem var(--px); border-bottom: 0; color: var(--text); transition: background-color 0.2s ease, color 0.2s ease; }
     .now-foot a.foot-spotify:hover, .now-foot a.foot-spotify:focus-visible { background: rgba(61, 220, 122, 0.1); }
@@ -296,6 +316,29 @@
     .foot-spotify:hover .go { color: var(--live); transform: translate(2px, -2px); }
     .foot-spotify:hover { color: #fff; }
     .now-artist { margin: 0.1rem 0 0; font-size: 0.95rem; color: var(--muted); }
+
+    /* Steam panel */
+    .sg-hero { position: relative; z-index: 2; display: block; margin: 0 0 0.9rem; }
+    .sg-hero img { display: block; width: 100%; height: auto; aspect-ratio: 460 / 215; object-fit: cover; border-radius: 2px; background: var(--rule); }
+    .sg-hero .now-title { margin-top: 0.65rem; }
+    .sg-hero .now-title a { color: #fff; }
+    .sg-hero .now-title a:hover { text-decoration: underline; text-underline-offset: 0.18em; }
+    .sg-hero .now-artist { font: 0.78rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.03em; }
+    .sg-cap { position: relative; z-index: 2; margin: 0 0 0.2rem; font: 0.78rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.03em; color: var(--muted); }
+    .games { list-style: none; margin: 0; padding: 0; }
+    .games li { position: relative; z-index: 2; display: grid; grid-template-columns: 92px 1fr auto; column-gap: 0.8rem; align-items: center; padding: 0.5rem 0 0.6rem; }
+    .games li + li { border-top: 1px solid rgba(255, 255, 255, 0.07); }
+    .games .cap { display: block; width: 92px; height: 43px; border-radius: 2px; object-fit: cover; background: var(--rule); }
+    .games .gn { min-width: 0; }
+    .games .gn a, .games .gn span.t { color: #fff; text-decoration: none; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 1.05rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+    .games .gn a:hover { text-decoration: underline; text-underline-offset: 0.18em; }
+    .games .by { display: block; font-size: 0.82rem; color: var(--muted); }
+    .games .hrs { font: 0.78rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted); white-space: nowrap; }
+    .games .bar { grid-column: 2 / 4; height: 2px; margin-top: 0.4rem; background: rgba(255, 255, 255, 0.08); }
+    .games .bar i { display: block; height: 100%; width: var(--w, 0%); background: var(--muted); transform-origin: left; animation: barIn 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    .steam .now-foot { margin-top: 0.9rem; }
+    @media (max-width: 24rem) { .games li { grid-template-columns: 72px 1fr auto; column-gap: 0.65rem; } .games .cap { width: 72px; height: 34px; } }
+    @media (prefers-reduced-motion: reduce) { .games .bar i { animation: none; } }
 
     /* Waveform: shown only while a track is playing */
     .wave { display: none; width: 100%; height: 36px; margin-top: 0.9rem; color: var(--live); }
@@ -732,44 +775,68 @@
         </ul>
       </nav>
 
+      <div class="widgets">
       <div class="now" id="now">
-        <p class="now-head">
-          <img src="assets/spotify-icon.svg" alt="Spotify" width="20" height="20">
-          <span class="dot" aria-hidden="true"></span>
-          <span id="now-label">Spotify</span>
+        <button class="now-head" id="now-toggle" type="button" aria-expanded="false" aria-controls="now-fold">
+          <img src="assets/spotify-icon.svg" alt="" width="20" height="20">
+          <span class="ht"><span class="ht-l1"><span class="dot" aria-hidden="true"></span><span id="now-label">Spotify</span></span><span class="ht-l2" id="now-sum"></span></span>
           <span class="refresh" id="refresh" aria-hidden="true" title="Refreshes every 10 seconds"><i class="halo"></i><i class="core"></i><i class="ripple"></i><i class="ripple r2"></i></span>
-        </p>
-        <div class="now-tabs" id="now-tabs" hidden>
-          <button type="button" data-view="now" aria-pressed="true">Now playing</button>
-          <button type="button" data-view="artists" aria-pressed="false">Artists</button>
-          <button type="button" data-view="tracks" aria-pressed="false">Tracks</button>
-          <button type="button" data-view="albums" aria-pressed="false">Albums</button>
-        </div>
-        <div class="now-pane" data-pane="now">
-          <div class="now-body">
-            <img class="now-art" id="now-art" alt="" width="64" height="64">
-            <div>
-              <p class="now-title" id="now-title">Checking Spotify...</p>
-              <p class="now-artist" id="now-artist"></p>
-            </div>
-            <button class="pv" id="now-pv" type="button" hidden aria-label="Play a 30 second preview" title="Play a 30 second preview"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.2v9.6L10.8 6z"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5h2.8v9H2.5zM6.7 1.5h2.8v9H6.7z"/></svg><svg class="i-spin" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5a4.5 4.5 0 1 1-4.5 4.5"/></svg></button>
+          <span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></span>
+        </button>
+        <div class="fold" id="now-fold" inert><div class="fold-in"><div class="fold-pad">
+          <div class="now-tabs" id="now-tabs" hidden>
+            <button type="button" data-view="now" aria-pressed="true">Now playing</button>
+            <button type="button" data-view="artists" aria-pressed="false">Artists</button>
+            <button type="button" data-view="tracks" aria-pressed="false">Tracks</button>
+            <button type="button" data-view="albums" aria-pressed="false">Albums</button>
           </div>
-          <canvas class="wave" id="wave" aria-hidden="true"></canvas>
-          <div class="prog" id="prog" role="progressbar" aria-label="Song progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="prog-pos">0:00</span><div class="bar"><i id="prog-fill"></i></div><span id="prog-dur">0:00</span></div>
-        </div>
-        <div class="now-pane" data-pane="artists" hidden><ol class="top-list" id="top-artists"></ol></div>
-        <div class="now-pane" data-pane="tracks" hidden><ol class="top-list" id="top-tracks"></ol></div>
-        <div class="now-pane" data-pane="albums" hidden><ol class="top-list" id="top-albums"></ol></div>
-        <p class="now-foot">
-          <a class="foot-spotify" href="https://open.spotify.com/user/31ooq3ku2rpoedoa6sqhs7fu4wi4" target="_blank" rel="noopener"><img src="assets/spotify-icon.svg" alt="" width="16" height="16"><span>My Spotify profile!</span><svg class="go" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10l6-6M5 4h5v5"/></svg></a>
-          <span class="foot-lastfm" hidden>Past 7 days on <a id="lastfm-link" href="https://www.last.fm/" target="_blank" rel="noopener">Last.fm</a></span>
-        </p>
+          <div class="now-pane" data-pane="now">
+            <div class="now-body">
+              <img class="now-art" id="now-art" alt="" width="64" height="64">
+              <div>
+                <p class="now-title" id="now-title">Checking Spotify...</p>
+                <p class="now-artist" id="now-artist"></p>
+              </div>
+              <button class="pv" id="now-pv" type="button" hidden aria-label="Play a 30 second preview" title="Play a 30 second preview"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.2v9.6L10.8 6z"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5h2.8v9H2.5zM6.7 1.5h2.8v9H6.7z"/></svg><svg class="i-spin" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5a4.5 4.5 0 1 1-4.5 4.5"/></svg></button>
+            </div>
+            <canvas class="wave" id="wave" aria-hidden="true"></canvas>
+            <div class="prog" id="prog" role="progressbar" aria-label="Song progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="prog-pos">0:00</span><div class="bar"><i id="prog-fill"></i></div><span id="prog-dur">0:00</span></div>
+          </div>
+          <div class="now-pane" data-pane="artists" hidden><ol class="top-list" id="top-artists"></ol></div>
+          <div class="now-pane" data-pane="tracks" hidden><ol class="top-list" id="top-tracks"></ol></div>
+          <div class="now-pane" data-pane="albums" hidden><ol class="top-list" id="top-albums"></ol></div>
+          <p class="now-foot">
+            <a class="foot-spotify" href="https://open.spotify.com/user/31ooq3ku2rpoedoa6sqhs7fu4wi4" target="_blank" rel="noopener"><img src="assets/spotify-icon.svg" alt="" width="16" height="16"><span>My Spotify profile!</span><svg class="go" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10l6-6M5 4h5v5"/></svg></a>
+            <span class="foot-top" hidden>Past 4 weeks on <a id="top-link" href="https://open.spotify.com/user/31ooq3ku2rpoedoa6sqhs7fu4wi4" target="_blank" rel="noopener">Spotify</a></span>
+          </p>
+        </div></div></div>
+      </div>
+
+      <div class="now steam" id="steam" hidden>
+        <button class="now-head" id="steam-toggle" type="button" aria-expanded="false" aria-controls="steam-fold">
+          <svg class="brand" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5h11a4.5 4.5 0 0 1 4.4 3.6l.7 4a2.7 2.7 0 0 1-4.7 2.2L16 15H8l-1.9 1.3a2.7 2.7 0 0 1-4.7-2.2l.7-4a4.5 4.5 0 0 1 4.4-3.6z"/><path d="M7.5 9.5v3M6 11h3"/><circle cx="16" cy="9.8" r="0.5"/><circle cx="17.8" cy="11.8" r="0.5"/></svg>
+          <span class="ht"><span class="ht-l1"><span class="dot" aria-hidden="true"></span><span id="steam-label">Steam</span></span><span class="ht-l2" id="steam-sum"></span></span>
+          <span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></span>
+        </button>
+        <div class="fold" id="steam-fold" inert><div class="fold-in"><div class="fold-pad">
+          <div class="sg-hero" id="steam-hero" hidden>
+            <a id="steam-hero-img" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img id="steam-art" alt="" width="460" height="215"></a>
+            <p class="now-title" id="steam-title"></p>
+            <p class="now-artist" id="steam-sub"></p>
+          </div>
+          <p class="sg-cap" id="steam-cap" hidden>Past two weeks</p>
+          <ol class="games" id="steam-games"></ol>
+          <p class="now-foot">
+            <a class="foot-spotify" id="steam-profile" href="https://steamcommunity.com/" target="_blank" rel="noopener" hidden><span>My Steam profile</span><svg class="go" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10l6-6M5 4h5v5"/></svg></a>
+          </p>
+        </div></div></div>
+      </div>
       </div>
     </header>
 
-    <!-- Instagram carousel. It stays hidden until I add at least one <li class="slide"> below.
-         save each photo into the assets/photos folder, then copy the example <li> once per photo.
-         Describe what is in the photo in the alt text. (Photos are never cropped.) -->
+    <!-- Instagram carousel. It stays hidden until you add at least one <li class="slide"> below.
+         Save each photo into the assets/photos folder, then copy the example <li> once per photo.
+         Describe what is in the photo in the alt text. Photos are never cropped. -->
     <section id="photography" class="photos" aria-labelledby="photo-heading">
       <p class="eyebrow">As seen on <a href="https://www.instagram.com/nullamnesiac/" target="_blank" rel="noopener">Instagram</a></p>
       <h2 id="photo-heading">Photography</h2>
@@ -803,10 +870,6 @@
       <article class="project">
         <h3>Spotify Now Playing Widget</h3>
         <ul class="tags"><li>JavaScript</li><li>Spotify Web API</li><li>Vercel</li></ul>
-        <figure>
-          <img src="assets/widget_preview.png" alt="A static demonstration of the widget." width="360" height="240" loading="lazy">
-          <figcaption>You can scroll up to the real thing you know...</figcaption>
-        </figure>
         <p>The widget at the top of this page. A small serverless API on Vercel talks to the Spotify Web API, so my credentials never reach the browser. The page asks it for my current track every 10 seconds, and when nothing is playing it shows the last track I played.</p>
         <p><a href="https://github.com/nullamnesiac/spotify-widget-api" target="_blank" rel="noopener">View source on GitHub</a></p>
       </article>
@@ -1278,6 +1341,19 @@
       window.Preview = { bind: bind, stop: stop, makeButton: makeButton, label: label };
     })();
 
+    /* ---------- Open and close for the Spotify and Steam panels ---------- */
+    function Collapse(box, onChange) {
+      var btn = box.querySelector('.now-head'), fold = box.querySelector('.fold');
+      function set(open) {
+        box.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', String(open));
+        if (open) { fold.removeAttribute('inert'); } else { fold.setAttribute('inert', ''); }
+        if (onChange) onChange(open);
+      }
+      btn.addEventListener('click', function () { set(!box.classList.contains('open')); });
+      set(false);
+    }
+
     /* ---------- Spotify widget ---------- */
     (function () {
       var API = 'https://portfolio-spotify-api-widget.vercel.app/api/now-playing';
@@ -1288,6 +1364,15 @@
       var artist = document.getElementById('now-artist');
       var timer = null;
       var ring = document.getElementById('refresh');
+      var sum = document.getElementById('now-sum');
+      var lastSeenPlaying = 0;
+
+      // Open and close: the clip stops and the waveform rests while the panel is shut
+      Collapse(box, function (open) {
+        Preview.stop();
+        if (!open) { Wave.stop(); }
+        else if (box.classList.contains('is-playing') && box.getAttribute('data-view') !== 'artists' && box.getAttribute('data-view') !== 'tracks' && box.getAttribute('data-view') !== 'albums') { Wave.start(); }
+      });
 
       // restart the ring from empty (the forced reflow makes the animation begin again)
       function ringStart() {
@@ -1302,7 +1387,7 @@
         label.textContent = text;
         box.classList.toggle('is-playing', playing);
         // The class change makes the canvas visible, so start it afterwards
-        if (playing) { Wave.start(); } else { Wave.stop(); }
+        if (playing && box.classList.contains('open')) { Wave.start(); } else { Wave.stop(); }
       }
 
       // "5 min ago", "3 hr ago" (minutes dropped after an hour), "Yesterday", "4 days ago", then a plain date
@@ -1333,6 +1418,7 @@
         nowTrack = null; nowPv.hidden = true; Preview.stop();
         title.textContent = line1;
         artist.textContent = line2;
+        sum.textContent = '';
         art.style.display = 'none';
         art.removeAttribute('src');
         art.alt = '';
@@ -1357,6 +1443,7 @@
             title.appendChild(link);
             if (data.explicit === true) title.appendChild(explicitBadge());
             artist.textContent = data.artist || '';
+            sum.textContent = data.title + (data.artist ? ' \u00b7 ' + data.artist : '');
             if (!nowTrack || nowTrack.title !== data.title || nowTrack.artist !== data.artist) Preview.stop();   // a new song ends the old clip
             nowTrack = { title: data.title, artist: data.artist || '', explicit: data.explicit === true };
             Preview.label(nowPv, data.title);
@@ -1369,9 +1456,11 @@
             } else {
               art.style.display = 'none';
             }
-            var when = data.isPlaying ? '' : ago(data.playedAt);
+            // A paused song has no "played at" time from Spotify, so the page notes when it last saw it playing
+            if (data.isPlaying) lastSeenPlaying = Date.now();
+            var when = data.isPlaying ? '' : ago(data.playedAt || (lastSeenPlaying ? new Date(lastSeenPlaying).toISOString() : ''));
             setProgress(data);
-            setState(data.isPlaying ? 'Playing now' : (when ? 'Last played ' + when : 'Last played'), !!data.isPlaying);
+            setState(data.isPlaying ? 'Playing now' : (when ? 'Last played ' + when : 'Paused'), !!data.isPlaying);
           } else {
             setProgress({});
             setState('Spotify', false);
@@ -1416,9 +1505,123 @@
       start();
     })();
 
-    /* ---------- Last.fm top lists (tabs in the Spotify panel; they only appear if the API answers) ---------- */
+    /* ---------- Steam widget (shows only if the API has something to show) ---------- */
     (function () {
-      var API = 'https://portfolio-spotify-api-widget.vercel.app/api/lastfm?period=7day';
+      var API = 'https://portfolio-spotify-api-widget.vercel.app/api/steam';
+      var box = document.getElementById('steam');
+      var label = document.getElementById('steam-label');
+      var sum = document.getElementById('steam-sum');
+      var hero = document.getElementById('steam-hero');
+      var heroLink = document.getElementById('steam-hero-img');
+      var art = document.getElementById('steam-art');
+      var title = document.getElementById('steam-title');
+      var sub = document.getElementById('steam-sub');
+      var cap = document.getElementById('steam-cap');
+      var list = document.getElementById('steam-games');
+      var profile = document.getElementById('steam-profile');
+      var loaded = false, timer = null;
+
+      Collapse(box);
+
+      function ago(iso) {
+        var then = typeof iso === 'string' ? Date.parse(iso) : NaN;
+        if (isNaN(then)) return '';
+        var min = Math.floor((Date.now() - then) / 60000);
+        if (min < 1) return 'just now';
+        if (min < 60) return min + ' min ago';
+        var hr = Math.floor(min / 60);
+        if (hr < 24) return hr + ' hr ago';
+        var days = Math.floor(hr / 24);
+        if (days === 1) return 'yesterday';
+        if (days < 7) return days + ' days ago';
+        return new Date(then).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
+      }
+      function hrs(n) { return typeof n === 'number' && n > 0 ? (n >= 100 ? Math.round(n) : Math.round(n * 10) / 10) + ' h' : ''; }
+      // Only addresses on Steam's own servers and store are used
+      function img(u) { return typeof u === 'string' && u.indexOf('https://cdn.cloudflare.steamstatic.com/') === 0 ? u : ''; }
+      function store(u) { return typeof u === 'string' && u.indexOf('https://store.steampowered.com/') === 0 ? u : ''; }
+
+      function titleOf(g) {
+        title.textContent = '';
+        var u = store(g.url);
+        if (u) {
+          var a = document.createElement('a'); a.textContent = g.name; a.href = u; a.target = '_blank'; a.rel = 'noopener';
+          title.appendChild(a);
+        } else { title.textContent = g.name; }
+      }
+
+      function render(d) {
+        var g = d.game && typeof d.game.name === 'string' ? d.game : null;
+        var recent = (Array.isArray(d.recent) ? d.recent : []).filter(function (x) { return x && typeof x.name === 'string'; });
+        box.classList.toggle('is-playing', !!(d.isPlaying && g));
+
+        if (g) {
+          label.textContent = d.isPlaying ? 'Playing now' : (ago(g.lastPlayed) ? 'Last played ' + ago(g.lastPlayed) : 'Last played');
+          sum.textContent = g.name;
+          hero.hidden = false;
+          var src = img(g.image);
+          if (src) { art.src = src; art.alt = 'Cover art for ' + g.name; art.hidden = false; heroLink.href = store(g.url) || '#'; heroLink.hidden = false; }
+          else { art.removeAttribute('src'); heroLink.hidden = true; }
+          art.onerror = function () { heroLink.hidden = true; };
+          titleOf(g);
+          sub.textContent = hrs(g.hoursTotal) ? hrs(g.hoursTotal) + ' on record' : '';
+        } else {
+          label.textContent = 'Steam';
+          sum.textContent = recent.length ? recent[0].name : '';
+          hero.hidden = true;
+        }
+
+        list.textContent = '';
+        cap.hidden = !recent.length;
+        var max = recent.reduce(function (m, x) { return Math.max(m, x.hours2w || 0); }, 0) || 1;
+        recent.forEach(function (x) {
+          var li = document.createElement('li');
+          var thumb = img(x.image);
+          if (thumb) {
+            var im = document.createElement('img'); im.className = 'cap'; im.alt = ''; im.width = 92; im.height = 43; im.loading = 'lazy'; im.src = thumb;
+            im.addEventListener('error', function () { im.style.visibility = 'hidden'; });
+            li.appendChild(im);
+          } else { var ph = document.createElement('span'); ph.className = 'cap'; li.appendChild(ph); }
+          var gn = document.createElement('div'); gn.className = 'gn';
+          var u = store(x.url), nm;
+          if (u) { nm = document.createElement('a'); nm.href = u; nm.target = '_blank'; nm.rel = 'noopener'; } else { nm = document.createElement('span'); nm.className = 't'; }
+          nm.textContent = x.name; gn.appendChild(nm);
+          var by = document.createElement('span'); by.className = 'by';
+          by.textContent = x.lastPlayed && ago(x.lastPlayed) ? 'Last played ' + ago(x.lastPlayed) : '';
+          if (by.textContent) gn.appendChild(by);
+          li.appendChild(gn);
+          var h = document.createElement('span'); h.className = 'hrs'; h.textContent = hrs(x.hours2w); li.appendChild(h);
+          var bar = document.createElement('div'); bar.className = 'bar';
+          var fill = document.createElement('i'); fill.style.setProperty('--w', Math.max(3, Math.round(((x.hours2w || 0) / max) * 100)) + '%');
+          bar.appendChild(fill); li.appendChild(bar);
+          list.appendChild(li);
+        });
+
+        if (typeof d.profileUrl === 'string' && d.profileUrl.indexOf('https://steamcommunity.com/') === 0) { profile.href = d.profileUrl; profile.hidden = false; }
+        else { profile.hidden = true; }
+        box.hidden = false;
+        loaded = true;
+      }
+
+      async function load() {
+        try {
+          var r = await fetch(API);
+          if (!r.ok) throw new Error('Bad response');
+          var d = await r.json();
+          if (!d || !d.available || (!d.game && !(d.recent && d.recent.length))) { if (!loaded) box.hidden = true; return; }
+          render(d);
+        } catch (e) { /* keep whatever is showing; with nothing yet, the panel stays hidden */ }
+      }
+      function start() { load(); timer = setInterval(load, 30000); }
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) { clearInterval(timer); timer = null; } else if (timer === null) { start(); }
+      });
+      start();
+    })();
+
+    /* ---------- Spotify top lists (tabs in the Spotify panel; they only appear if the API answers) ---------- */
+    (function () {
+      var API = 'https://portfolio-spotify-api-widget.vercel.app/api/top';
       var box = document.getElementById('now');
       var tabs = document.getElementById('now-tabs');
       var panes = box.querySelectorAll('.now-pane');
@@ -1437,8 +1640,8 @@
         box.setAttribute('data-view', view);
         panes.forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== view; });
         foot.querySelector('.foot-spotify').hidden = view !== 'now';
-        foot.querySelector('.foot-lastfm').hidden = view === 'now';
-        if (view === 'now' && box.classList.contains('is-playing')) Wave.start();
+        foot.querySelector('.foot-top').hidden = view === 'now';
+        if (view === 'now' && box.classList.contains('is-playing') && box.classList.contains('open')) Wave.start();
       }
 
       function cancelAll() {
@@ -1493,7 +1696,8 @@
         ol.textContent = '';
         var hasImg = items.some(function (it) { return typeof it.image === 'string' && it.image.indexOf('https://') === 0; });
         ol.classList.toggle('has-img', hasImg);
-        var max = items.reduce(function (m, it) { return Math.max(m, it.plays); }, 0) || 1;
+        var counted = items.some(function (it) { return typeof it.plays === 'number'; });   // Spotify's lists are rankings only, with no play counts
+        var max = items.reduce(function (m, it) { return Math.max(m, it.plays || 0); }, 0) || 1;
         items.forEach(function (it, i) {
           var li = document.createElement('li');
           var rank = document.createElement('span'); rank.className = 'rank'; rank.textContent = String(i + 1);
@@ -1523,32 +1727,38 @@
             })(it, pvBtn);
             end.appendChild(pvBtn);
           }
-          end.appendChild(plays);
-          var bar = document.createElement('span'); bar.className = 'bar';
-          var fillEl = document.createElement('i'); fillEl.style.setProperty('--w', Math.max(4, Math.round(it.plays / max * 100)) + '%');
-          bar.appendChild(fillEl);
-          li.appendChild(rank); if (thumb) li.appendChild(thumb); li.appendChild(name); li.appendChild(end); li.appendChild(bar);
+          if (counted) end.appendChild(plays);
+          var bar = null;
+          if (counted) {
+            bar = document.createElement('span'); bar.className = 'bar';
+            var fillEl = document.createElement('i'); fillEl.style.setProperty('--w', Math.max(4, Math.round(it.plays / max * 100)) + '%');
+            bar.appendChild(fillEl);
+          }
+          li.appendChild(rank); if (thumb) li.appendChild(thumb); li.appendChild(name); li.appendChild(end); if (bar) li.appendChild(bar);
           ol.appendChild(li);
         });
       }
 
       function usable(list) {
-        return Array.isArray(list) ? list.filter(function (x) { return x && typeof x.name === 'string' && typeof x.plays === 'number'; }) : [];
+        return Array.isArray(list) ? list.filter(function (x) { return x && typeof x.name === 'string' && (x.plays === undefined || typeof x.plays === 'number'); }) : [];
       }
 
-      fetch(API).then(function (r) { if (!r.ok) throw new Error('Bad response'); return r.json(); }).then(function (d) {
-        if (!d || !d.available) return;
+      function get(url) { return fetch(url).then(function (r) { if (!r.ok) throw new Error('Bad response'); return r.json(); }); }
+      function show(d) {
+        if (!d || !d.available) return false;
         var artists = usable(d.artists), tracks = usable(d.tracks), albums = usable(d.albums);
-        if (!artists.length && !tracks.length && !albums.length) return;
+        if (!artists.length && !tracks.length && !albums.length) return false;
         fill(document.getElementById('top-artists'), artists, false);
         fill(document.getElementById('top-tracks'), tracks, true, true);
         fill(document.getElementById('top-albums'), albums, true);
-        if (typeof d.profileUrl === 'string' && d.profileUrl.indexOf('https://www.last.fm/') === 0) {
-          document.getElementById('lastfm-link').href = d.profileUrl;
+        if (typeof d.profileUrl === 'string' && d.profileUrl.indexOf('https://open.spotify.com/') === 0) {
+          document.getElementById('top-link').href = d.profileUrl;
         }
         tabs.hidden = false;
         setView('now');
-      }).catch(function () { /* no Last.fm data: the panel just stays as it is */ });
+        return true;
+      }
+      get(API).then(show).catch(function () { /* no data: the panel just stays as it is */ });
     })();
 
     /* ---------- Photography carousel ---------- */
