@@ -7,7 +7,7 @@
   <title>Sameh Siddique | Computing Student</title>
   <meta name="description" content="Portfolio of Sameh Siddique, a first-year Bachelor of Computing (Honours) student at Queen's University.">
   <meta name="color-scheme" content="dark">
-  <meta property="og:title" content="Sameh Siddique.">
+  <meta property="og:title" content="Sameh Siddique | Computing Student">
   <meta property="og:description" content="First-year Bachelor of Computing (Honours) student at Queen's University. Projects with APIs, scripting, and live Spotify and Steam widgets.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://nullamnesiac.github.io/">
@@ -304,7 +304,12 @@
     #now.open { width: 100%; }
     .top-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); grid-auto-flow: column; column-gap: 1.6rem; }
     .top-list li:nth-child(5n + 1) { border-top: 0; }
+    .show-more { display: none; position: relative; z-index: 2; margin: 0.7rem 0 0; font: 0.78rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.03em; color: #fff; background: transparent; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 3px; padding: 0.35rem 0.8rem; cursor: pointer; transition: border-color 0.2s ease, color 0.2s ease; }
+    .show-more:hover, .show-more:focus-visible { border-color: var(--live); color: var(--live); }
     @media (max-width: 36rem) {
+      /* on a phone only the first five show until the button is tapped */
+      .now-pane:not(.all) .top-list li:nth-child(n + 6) { display: none; }
+      .show-more:not([hidden]) { display: inline-block; }
       .top-list { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
       .top-list li:nth-child(5n + 1) { border-top: 1px solid rgba(255, 255, 255, 0.07); }
       .top-list li:first-child { border-top: 0; }
@@ -325,7 +330,7 @@
     .now-foot .foot-top a { color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--muted); }
     .now-foot .foot-top a:hover { color: var(--link); border-bottom-style: solid; }
     .now-foot [hidden] { display: none; }
-    .now-foot { position: relative; z-index: 2; margin: 1rem calc(var(--px) * -1) calc(var(--py) * -1); padding: 0; border-top: 1px solid var(--rule); font: 0.78rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.03em; }
+    .now-foot { position: relative; z-index: 2; max-width: none; margin: 1rem calc(var(--px) * -1) calc(var(--py) * -1); padding: 0; border-top: 1px solid var(--rule); font: 0.78rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.03em; }
     .now-foot a { color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--muted); }
     .now-foot a:hover { color: var(--link); border-bottom-style: solid; }
     .now-foot .foot-top { display: block; padding: 0.85rem var(--px); }
@@ -767,7 +772,6 @@
         <span class="sweep" aria-hidden="true" data-text="Sameh Siddique."></span>
         <span class="to">Sameh Siddique.</span>
       </h1>
-      <p class="updated" id="updated" hidden>Last updated <a id="updated-link" href="https://github.com/nullamnesiac/nullamnesiac.github.io" target="_blank" rel="noopener"><time id="updated-time"></time></a></p>
       <p class="lead">First-year Bachelor of Computing (Honours) student at Queen's University. I write Python and Java for coursework and build small tools with APIs and scripting on the side.</p>
       <p class="interests">I am interested in software engineering, systems, data structures and algorithms, web development, and games. Outside of coursework I am into photography and tech products.</p>
       <nav aria-label="Links">
@@ -836,9 +840,9 @@
             <canvas class="wave" id="wave" aria-hidden="true"></canvas>
             <div class="prog" id="prog" role="progressbar" aria-label="Song progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="prog-pos">0:00</span><div class="bar"><i id="prog-fill"></i></div><span id="prog-dur">0:00</span></div>
           </div>
-          <div class="now-pane" data-pane="artists" hidden><ol class="top-list" id="top-artists"></ol></div>
-          <div class="now-pane" data-pane="tracks" hidden><ol class="top-list" id="top-tracks"></ol></div>
-          <div class="now-pane" data-pane="albums" hidden><ol class="top-list" id="top-albums"></ol></div>
+          <div class="now-pane" data-pane="artists" hidden><ol class="top-list" id="top-artists"></ol><button class="show-more" type="button" aria-expanded="false" hidden></button></div>
+          <div class="now-pane" data-pane="tracks" hidden><ol class="top-list" id="top-tracks"></ol><button class="show-more" type="button" aria-expanded="false" hidden></button></div>
+          <div class="now-pane" data-pane="albums" hidden><ol class="top-list" id="top-albums"></ol><button class="show-more" type="button" aria-expanded="false" hidden></button></div>
           <p class="now-foot">
             <a class="foot-spotify" href="https://open.spotify.com/user/31ooq3ku2rpoedoa6sqhs7fu4wi4" target="_blank" rel="noopener"><img src="assets/spotify_icon.svg" alt="" width="16" height="16"><span>My Spotify profile!</span><svg class="go" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 10l6-6M5 4h5v5"/></svg></a>
             <span class="foot-top" hidden>Past 4 weeks on <a id="top-link" href="https://open.spotify.com/user/31ooq3ku2rpoedoa6sqhs7fu4wi4" target="_blank" rel="noopener">Spotify</a></span>
@@ -967,6 +971,8 @@
       </dl>
     </section>
 
+
+    <p class="updated" id="updated" hidden>Last updated <a id="updated-link" href="https://github.com/nullamnesiac/nullamnesiac.github.io" target="_blank" rel="noopener"><time id="updated-time"></time></a></p>
   </main>
 
   <script>
@@ -1252,7 +1258,7 @@
         return b;
       }
       function label(b, title) {
-        var t = 'Play a 30 second preview' + (title ? ' of "' + title : '') + '"';
+        var t = 'Play a 30 second preview' + (title ? ' of "' + title + '"' : '');
         b.setAttribute('aria-label', t); b.title = t;
       }
 
@@ -1822,7 +1828,7 @@
           if (playable && it.artist) {
             pvBtn = Preview.makeButton(it.name);
             (function (item, btn) {
-              Preview.bind(btn, function () { return { title: item.name, artist: item.artist, explicit: item.explicit === true }; }, function () { return bar; });
+              Preview.bind(btn, function () { return { title: item.name, artist: item.artist, explicit: item.explicit === true }; }, function () { return li.lastChild; });
             })(it, pvBtn);
             end.appendChild(pvBtn);
           }
@@ -1853,10 +1859,32 @@
         if (typeof d.profileUrl === 'string' && d.profileUrl.indexOf('https://open.spotify.com/') === 0) {
           document.getElementById('top-link').href = d.profileUrl;
         }
+        Array.prototype.forEach.call(box.querySelectorAll('.show-more'), function (btn) {
+          var pane = btn.parentNode, n = pane.querySelectorAll('.top-list li').length;
+          pane.classList.remove('all');
+          btn.hidden = n <= 5;
+          btn.setAttribute('aria-expanded', 'false');
+          btn.textContent = 'Show all ' + n;
+        });
         tabs.hidden = false;
         setView('now');
         return true;
       }
+      // Phones show five rows at first. The button reveals the rest and the panel grows or shrinks to fit.
+      box.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('.show-more') : null;
+        if (!btn) return;
+        var pane = btn.parentNode, n = pane.querySelectorAll('.top-list li').length;
+        var before = box.getBoundingClientRect().height;
+        var open = !pane.classList.contains('all');
+        pane.classList.toggle('all', open);
+        btn.setAttribute('aria-expanded', String(open));
+        btn.textContent = open ? 'Show fewer' : 'Show all ' + n;
+        var after = box.getBoundingClientRect().height;
+        if (box.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && before !== after) {
+          box.animate([{ height: before + 'px' }, { height: after + 'px' }], { duration: 320, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' });
+        }
+      });
       get(API).then(show).catch(function () { /* no data: the panel just stays as it is */ });
     })();
 
